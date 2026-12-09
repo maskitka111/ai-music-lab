@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
-  <title>AI Music Lab — Небесная студия промптов</title>
+  <title>AI Music Lab — Генератор промптов для сэмплов</title>
   <style>
     :root {
       --sky-top: #4baef7;
@@ -450,7 +450,7 @@
     <!-- Screen 1: Builder -->
     <section id="scr-builder" class="screen active">
       <div>
-        <span class="section-label">1. Выбери жанр или нажми «Свой жанр»</span>
+        <span class="section-label">1. Жанр сэмпла (или нажми «Свой жанр»)</span>
         <div class="cloud-row" id="genreChips">
           <button class="cloud-btn active" data-val="Dark Trap">Dark Trap</button>
           <button class="cloud-btn" data-val="Orchestral Rap">Orchestral Rap</button>
@@ -466,7 +466,7 @@
       </div>
 
       <div>
-        <span class="section-label">2. Что добавить поверх твоей мелодии</span>
+        <span class="section-label">2. Что должно звучать в сэмпле поверх твоей мелодии</span>
         <div class="cloud-row" id="addonChips">
           <button class="cloud-btn active" data-val="эпичный хор">Хор</button>
           <button class="cloud-btn" data-val="симфонические струнные">Струнные</button>
@@ -659,8 +659,8 @@
         "без ударных": "no drums, melody only, clean sample"
       };
       const addonsEn = addons.map(a => mapEn[a] || a).join(", ");
-      const en = `${genre}, ${addonsEn}${idea ? ", " + idea : ""}, ${mood}, ${bpm} bpm, studio quality`;
-      const ru = `Жанр: ${genre}\nДобавить: ${addons.join(", ") || "по выбору"}${idea ? "\nИдея: " + idea : ""}\nНастроение: ${mood}, ${bpm} BPM.\nСовет: загрузи мелодию из FL Studio в Suno (Upload Audio), вставь английский промпт, а затем вырежи нужный слой в UVR5.`;
+      const en = `${genre}, ${addonsEn}${idea ? ", " + idea : ""}, ${mood}, ${bpm} bpm, instrumental sample loop, no lead vocals, clean mix, stem-ready`;
+      const ru = `Жанр сэмпла: ${genre}\nСлои: ${addons.join(", ") || "по выбору"}${idea ? "\nИдея: " + idea : ""}\nНастроение: ${mood}, ${bpm} BPM.\nСовет: загрузи мелодию из DAW в Suno (Upload Audio), вставь английский промпт, а затем вырежи нужный сэмпл через Moises / UVR5.`;
       return { en, ru };
     }
 
@@ -733,16 +733,17 @@
       genBtn.textContent = "☁️ Облако думает...";
       statusLine.textContent = "Генерируем промпт...";
 
-      const promptText = `Ты — музыкальный продюсер, помогаешь писать промпты для нейросети Suno поверх мелодии из FL Studio.
-Параметры:
+      const promptText = `Ты — опытный саунд-дизайнер и битмейкер. Помоги написать промпт для нейросети Suno СТРОГО для генерации СЭМПЛА (инструментального лупа/подложки, НЕ готовой песни и НЕ трека с текстом) поверх мелодии из DAW.
+Параметры сэмпла:
 - Жанр: ${genre}
-- Добавить: ${addonsText || "по вкусу"}
-- Своя идея: ${idea || "нет"}
+- Слои / инструменты в сэмпле: ${addonsText || "по вкусу"}
+- Задумка автора: ${idea || "нет"}
 - Темп: ${bpm} BPM
-- Настроение: ${mood}
+- Настроение (вайб): ${mood}
 
+Обязательно добавь в английский промпт теги, чтобы получился именно чистый сэмпл для нарезки в DAW (например: instrumental sample loop, no lead vocals, clean mix, stem-ready, и no drums если нужно).
 Верни строго JSON без лишнего текста:
-{"en": "лаконичный промпт на английском для Suno через запятую (инструменты, атмосфера, BPM, clean sample)", "ru": "перевод промпта на русский + 1 короткий совет по работе с этим сэмплом"}`;
+{"en": "лаконичный промпт на английском для Suno через запятую (инструменты, атмосфера, BPM, sample loop, clean mix)", "ru": "перевод промпта на русский + 1 короткий совет, как вырезать и обработать этот сэмпл в DAW"}`;
 
       try {
         let result;
