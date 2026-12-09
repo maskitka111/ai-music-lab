@@ -64,16 +64,14 @@
 
     .bird {
       position: absolute;
-      fill: none;
-      stroke: rgba(18, 49, 77, 0.36);
-      stroke-width: 2.2;
-      stroke-linecap: round;
+      fill: rgba(18, 49, 77, 0.34);
       animation: fly linear infinite;
     }
-    .bird.b1 { top: 14%; left: -60px; width: 32px; animation-duration: 24s; }
-    .bird.b2 { top: 18%; left: -90px; width: 22px; animation-duration: 24s; animation-delay: -1.4s; }
-    .bird.b3 { top: 42%; left: -70px; width: 26px; animation-duration: 31s; animation-delay: -12s; }
-    .bird.b4 { top: 75%; left: -50px; width: 20px; animation-duration: 27s; animation-delay: -5s; }
+    .bird.b1 { top: 13%; left: -60px; width: 26px; animation-duration: 24s; }
+    .bird.b2 { top: 19%; left: -95px; width: 20px; animation-duration: 24s; animation-delay: -1.6s; }
+    .bird.b3 { top: 43%; left: -70px; width: 24px; animation-duration: 31s; animation-delay: -12s; }
+    .bird.b4 { top: 74%; left: -50px; width: 19px; animation-duration: 27s; animation-delay: -5s; }
+    .bird.b5 { top: 58%; left: -80px; width: 22px; animation-duration: 35s; animation-delay: -20s; }
 
     @keyframes fly {
       0% { transform: translateX(0) translateY(0); }
@@ -430,10 +428,12 @@
     <svg class="bg-cloud c2" viewBox="0 0 200 100"><path d="M40 80h120a25 25 0 0 0 5-49 35 35 0 0 0-66-12 28 28 0 0 0-49 20A22 22 0 0 0 40 80z"/></svg>
     <svg class="bg-cloud c3" viewBox="0 0 200 100"><path d="M40 80h120a25 25 0 0 0 5-49 35 35 0 0 0-66-12 28 28 0 0 0-49 20A22 22 0 0 0 40 80z"/></svg>
 
-    <svg class="bird b1" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
-    <svg class="bird b2" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
-    <svg class="bird b3" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
-    <svg class="bird b4" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
+    <!-- Flying musical notes (bird-notes) -->
+    <svg class="bird b1" viewBox="0 0 32 32"><path d="M12 24V7l13-3v15" fill="none" stroke="rgba(18,49,77,0.34)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="24" r="3.6"/><circle cx="22" cy="19" r="3.6"/></svg>
+    <svg class="bird b2" viewBox="0 0 28 32"><path d="M12 24V6c4 2 7 5 7 9" fill="none" stroke="rgba(18,49,77,0.34)" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="24" r="3.8"/></svg>
+    <svg class="bird b3" viewBox="0 0 32 32"><path d="M12 24V7l13-3v15" fill="none" stroke="rgba(18,49,77,0.34)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="24" r="3.6"/><circle cx="22" cy="19" r="3.6"/></svg>
+    <svg class="bird b4" viewBox="0 0 28 32"><path d="M12 24V6c4 2 7 5 7 9" fill="none" stroke="rgba(18,49,77,0.34)" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="24" r="3.8"/></svg>
+    <svg class="bird b5" viewBox="0 0 28 32"><path d="M12 24V6c4 2 7 5 7 9" fill="none" stroke="rgba(18,49,77,0.34)" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="24" r="3.8"/></svg>
   </div>
 
   <div class="app">
@@ -444,7 +444,6 @@
       </div>
       <div class="top-actions">
         <button class="cloud-btn sm" id="openQrBtn">📱 QR</button>
-        <button class="cloud-btn sm" id="openAiBtn">⚙️ Gemini</button>
       </div>
     </header>
 
@@ -581,28 +580,6 @@
     </div>
   </div>
 
-  <!-- Gemini Settings Modal -->
-  <div class="modal-backdrop" id="aiModal">
-    <div class="modal-card">
-      <h2 style="margin:0;font-size:16px;">Подключение Gemini API</h2>
-      <p style="margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.45;">
-        Ключ сохраняется <b>только в памяти твоего браузера</b> (не попадает на GitHub). Если ключ не указан, работает бесплатный резервный ИИ.
-      </p>
-      <div>
-        <label class="field-label">Gemini API Key (необязательно)</label>
-        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." />
-      </div>
-      <div>
-        <label class="field-label">Прокси URL (если нужен обход блокировки РФ)</label>
-        <input id="proxyUrlInput" type="text" placeholder="https://твой-воркер.workers.dev (необязательно)" />
-      </div>
-      <div class="row-2">
-        <button class="cloud-btn big primary" id="saveAiBtn" style="font-size:13px;padding:11px;">Сохранить</button>
-        <button class="cloud-btn big" id="closeAiBtn" style="font-size:13px;padding:11px;">Закрыть</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     let useCustomGenre = false;
     let selectedGenre = "Dark Trap";
@@ -656,31 +633,11 @@
       });
     });
 
-    // Модалки QR и Gemini
+    // Модалка QR
     const qrModal = document.getElementById("qrModal");
-    const aiModal = document.getElementById("aiModal");
-    const geminiKeyInput = document.getElementById("geminiKeyInput");
-    const proxyUrlInput = document.getElementById("proxyUrlInput");
-
-    geminiKeyInput.value = localStorage.getItem("gemini_api_key") || "";
-    proxyUrlInput.value = localStorage.getItem("gemini_proxy_url") || "";
-
     document.getElementById("openQrBtn").onclick = () => qrModal.classList.add("open");
     document.getElementById("closeQrBtn").onclick = () => qrModal.classList.remove("open");
     qrModal.onclick = (e) => { if (e.target === qrModal) qrModal.classList.remove("open"); };
-
-    document.getElementById("openAiBtn").onclick = () => aiModal.classList.add("open");
-    document.getElementById("closeAiBtn").onclick = () => aiModal.classList.remove("open");
-    aiModal.onclick = (e) => { if (e.target === aiModal) aiModal.classList.remove("open"); };
-
-    document.getElementById("saveAiBtn").onclick = () => {
-      localStorage.setItem("gemini_api_key", geminiKeyInput.value.trim());
-      localStorage.setItem("gemini_proxy_url", proxyUrlInput.value.trim());
-      aiModal.classList.remove("open");
-      statusLine.textContent = geminiKeyInput.value.trim()
-        ? "Ключ Gemini сохранён локально"
-        : "Используется бесплатный резервный ИИ";
-    };
 
     function buildLocalFallback(genre, addons, idea, bpm, mood) {
       const mapEn = {
@@ -761,25 +718,16 @@
 Верни строго JSON без лишнего текста:
 {"en": "лаконичный промпт на английском для Suno через запятую (инструменты, атмосфера, BPM, clean sample)", "ru": "перевод промпта на русский + 1 короткий совет по работе с этим сэмплом"}`;
 
-      const apiKey = localStorage.getItem("gemini_api_key") || "";
-      const proxyUrl = localStorage.getItem("gemini_proxy_url") || "";
-
       try {
-        let result;
-        if (apiKey || proxyUrl) {
-          result = await callGemini(promptText, apiKey, proxyUrl);
-          statusLine.textContent = "✨ Сгенерировано через Gemini API";
-        } else {
-          result = await callPollinations(promptText);
-          statusLine.textContent = "✨ Сгенерировано бесплатной нейросетью";
-        }
+        const result = await callPollinations(promptText);
         outEn.textContent = result.en;
         outRu.textContent = result.ru;
+        statusLine.textContent = "✨ Сгенерировано нейросетью";
       } catch (err) {
         const fb = buildLocalFallback(genre, selectedAddons, idea, bpm, mood);
         outEn.textContent = fb.en;
         outRu.textContent = fb.ru;
-        statusLine.textContent = "☁️ Собрано локальным движком (офлайн / без ключа)";
+        statusLine.textContent = "☁️ Собрано локальным движком";
       } finally {
         resultCard.classList.remove("hidden");
         genBtn.disabled = false;
