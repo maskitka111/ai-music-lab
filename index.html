@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>AI Music Lab — Генератор промптов и пайплайн трека</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --surface-2: #191f30;
+      --border: #262f47;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(124, 92, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(34, 211, 238, 0.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 16px 16px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(124, 92, 255, 0.35);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+    }
+
+    .screen { display: none; flex-direction: column; gap: 12px; }
+    .screen.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip.active {
+      background: rgba(124, 92, 255, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #5b42f3);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(124, 92, 255, 0.28);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .out-block {
+      background: #07090e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .out-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lang-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+    }
+
+    .out-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(18, 22, 34, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      padding: 8px 12px 14px;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--surface-2);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">♫</div>
+        <span>AI Music Lab</span>
+      </div>
+      <span class="badge">ИИ + FL Studio</span>
+    </header>
+
+    <!-- Экран 1: Генератор промптов (ИИ + конструктор) -->
+    <section id="scr-builder" class="screen active">
+      <div class="card">
+        <div>
+          <label class="label">1. Жанр (выбери или впиши свой)</label>
+          <div class="chips" id="genreChips" style="margin-bottom:8px;">
+            <button class="chip active" data-val="Dark Trap">Dark Trap</button>
+            <button class="chip" data-val="Orchestral Hip-Hop">Orchestral Rap</button>
+            <button class="chip" data-val="Phonk">Phonk</button>
+            <button class="chip" data-val="Lo-Fi">Lo-Fi</button>
+            <button class="chip" data-val="Ethno Trap">Этно-трэп</button>
+          </div>
+          <input id="customGenre" type="text" placeholder="Или напиши свой жанр, например: мрачный фонк с кураем" />
+        </div>
+
+        <div>
+          <label class="label">2. Что добавить к твоему сэмплу (выбери или допиши)</label>
+          <div class="chips" id="addonChips" style="margin-bottom:8px;">
+            <button class="chip active" data-val="эпичный хор">Хор</button>
+            <button class="chip" data-val="симфонические струнные">Струнные</button>
+            <button class="chip" data-val="атмосферный пэд">Синт-пэд</button>
+            <button class="chip" data-val="вокальные чопы">Вокал-чопы</button>
+            <button class="chip" data-val="без ударных (только мелодия)">Без ударных</button>
+          </div>
+          <textarea id="customIdea" placeholder="Опиши свою идею своими словами: например, «прописал скрипку в FL, хочу добавить мрачный церковный хор и колокола на фоне»"></textarea>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="label">BPM (темп)</label>
+            <input id="bpmInput" type="number" value="130" min="60" max="200" />
+          </div>
+          <div>
+            <label class="label">Настроение</label>
+            <select id="moodSelect">
+              <option value="мрачное, драматичное">Мрачное</option>
+              <option value="эпичное, мощное">Эпичное</option>
+              <option value="грустное, атмосферное">Грустное</option>
+              <option value="энергичное, качающее">Энергичное</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="genBtn">✨ Сгенерировать промпт (ИИ)</button>
+        <div class="status-line" id="statusLine">
+          <span class="dot"></span>
+          <span>Готов собрать промпт на EN и RU</span>
+        </div>
+      </div>
+
+      <!-- Результат -->
+      <div class="card" id="resultCard" style="display:none;">
+        <div class="out-block">
+          <div class="out-head">
+            <span class="lang-tag">ENGLISH PROMPT (для Suno / Udio)</span>
+            <button class="btn btn-sm" id="copyEn">Копировать EN</button>
+          </div>
+          <div class="out-text" id="outEn"></div>
+        </div>
+
+        <div class="out-block">
+          <div class="out-head">
+            <span class="lang-tag">РУССКИЙ ВАРИАНТ + ПОЯСНЕНИЕ</span>
+            <button class="btn btn-sm" id="copyRu">Копировать RU</button>
+          </div>
+          <div class="out-text" id="outRu"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Экран 2: Пайплайн -->
+    <section id="scr-pipeline" class="screen">
+      <div class="card">
+        <h2 class="card-title">Как сделать трек: Человек + ИИ</h2>
+        <p class="muted">Схема для тех, кто делает бит или песню в FL Studio с помощью нейросетей.</p>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Мелодия в FL Studio</div>
+          <p class="muted">Прописываешь скрипку или пианино плагином и экспортируешь в WAV. Это твоя авторская основа.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Загрузка в Suno (Upload Audio)</div>
+          <p class="muted">Кидаешь туда свой WAV и вставляешь готовый английский промпт из конструктора.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Вырезка дорожек (UVR5 / Demucs)</div>
+          <p class="muted">Отделяешь чистый хор или инструмент от лишнего шума и ударных.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Сборка трека в FL Studio</div>
+          <p class="muted">Режешь полученный стем как сэмпл, прописываешь свои ударные, 808-й бас и делаешь сведение.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="scr-builder">🎛 Конструктор</button>
+    <button class="nav-btn" data-target="scr-pipeline">🎵 Пайплайн</button>
+  </nav>
+
+  <script>
+    let selectedGenre = "Dark Trap";
+    let selectedAddons = ["эпичный хор"];
+
+    const customGenre = document.getElementById("customGenre");
+    const customIdea = document.getElementById("customIdea");
+    const bpmInput = document.getElementById("bpmInput");
+    const moodSelect = document.getElementById("moodSelect");
+    const genBtn = document.getElementById("genBtn");
+    const statusLine = document.getElementById("statusLine");
+    const resultCard = document.getElementById("resultCard");
+    const outEn = document.getElementById("outEn");
+    const outRu = document.getElementById("outRu");
+
+    // Выбор жанра
+    document.querySelectorAll("#genreChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#genreChips .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedGenre = btn.dataset.val;
+        customGenre.value = "";
+      });
+    });
+
+    // Мультивыбор добавок
+    document.querySelectorAll("#addonChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.val;
+        if (selectedAddons.includes(val)) {
+          selectedAddons = selectedAddons.filter(x => x !== val);
+          btn.classList.remove("active");
+        } else {
+          selectedAddons.push(val);
+          btn.classList.add("active");
+        }
+      });
+    });
+
+    // Локальный запасной генератор (если интернет/ИИ недоступен)
+    function buildLocalFallback(genre, addons, idea, bpm, mood) {
+      const mapEn = {
+        "эпичный хор": "epic cathedral choir",
+        "симфонические струнные": "cinematic orchestral strings",
+        "атмосферный пэд": "dark atmospheric synth pad",
+        "вокальные чопы": "ambient vocal chops",
+        "без ударных (только мелодия)": "no drums, melody only, clean sample"
+      };
+      const moodEn = {
+        "мрачное, драматичное": "dark, dramatic, minor key",
+        "эпичное, мощное": "epic, powerful, cinematic",
+        "грустное, атмосферное": "melancholic, emotional, atmospheric",
+        "энергичное, качающее": "energetic, bouncy, driving"
+      }[mood] || "atmospheric";
+
+      const addonsEn = addons.map(a => mapEn[a] || a).join(", ");
+      const en = `${genre}, ${addonsEn}${idea ? ", inspired by: " + idea : ""}, ${moodEn}, ${bpm} bpm, studio quality, wide stereo`;
+      const ru = `Жанр: ${genre}\nДобавить: ${addons.join(", ") || "по выбору"}${idea ? "\nИдея: " + idea : ""}\nНастроение: ${mood}, темп ${bpm} BPM.\nСовет: загрузи мелодию из FL Studio в Suno (Upload Audio), вставь английский промпт выше, затем вырежи нужный инструмент через UVR5.`;
+      return { en, ru };
+    }
+
+    async function generateWithAI() {
+      const genre = customGenre.value.trim() || selectedGenre;
+      const idea = customIdea.value.trim();
+      const bpm = bpmInput.value || 130;
+      const mood = moodSelect.value;
+      const addonsText = selectedAddons.join(", ");
+
+      genBtn.disabled = true;
+      genBtn.textContent = "⏳ Нейросеть думает...";
+      statusLine.innerHTML = `<span class="dot" style="background:var(--warn)"></span><span>Подключаем бесплатный ИИ...</span>`;
+
+      const systemPrompt = `Ты — музыкальный продюсер, помогаешь писать промпты для нейросети Suno поверх мелодии из FL Studio.
+Пользователь задал:
+- Жанр: ${genre}
+- Добавить: ${addonsText || "не выбрано"}
+- Своя идея: ${idea || "нет"}
+- Темп: ${bpm} BPM
+- Настроение: ${mood}
+
+Верни ответ СТРОГО в формате JSON без лишнего текста:
+{"en": "готовый лаконичный промпт на английском для Suno через запятую (с тегами инструментов, настроения, BPM и clean sample)", "ru": "перевод промпта на русский + 1 короткий совет по обработке этого сэмпла"}`;
+
+      try {
+        const res = await fetch("https://text.pollinations.ai/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: "Отвечай только валидным JSON с ключами en и ru." },
+              { role: "user", content: systemPrompt }
+            ],
+            model: "openai",
+            jsonMode: true
+          })
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error("No JSON");
+        const data = JSON.parse(match[0]);
+
+        outEn.textContent = data.en;
+        outRu.textContent = data.ru;
+        resultCard.style.display = "flex";
+        statusLine.innerHTML = `<span class="dot"></span><span>Сгенерировано нейросетью</span>`;
+      } catch (err) {
+        const fb = buildLocalFallback(genre, selectedAddons, idea, bpm, mood);
+        outEn.textContent = fb.en;
+        outRu.textContent = fb.ru;
+        resultCard.style.display = "flex";
+        statusLine.innerHTML = `<span class="dot" style="background:var(--accent-2)"></span><span>Собрано локальным движком (офлайн-режим)</span>`;
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = "✨ Сгенерировать промпт (ИИ)";
+      }
+    }
+
+    genBtn.addEventListener("click", generateWithAI);
+
+    function copyText(el, btn, label) {
+      navigator.clipboard?.writeText(el.textContent);
+      btn.textContent = "✓ Скопировано";
+      setTimeout(() => btn.textContent = label, 1200);
+    }
+    document.getElementById("copyEn").onclick = (e) => copyText(outEn, e.target, "Копировать EN");
+    document.getElementById("copyRu").onclick = (e) => copyText(outRu, e.target, "Копировать RU");
+
+    // Навигация
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
