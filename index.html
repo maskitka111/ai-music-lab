@@ -674,6 +674,21 @@
       return JSON.parse(match[0]);
     }
 
+    const GEMINI_PROXY_URL = "https://ai-music-proxy.hazievnail2.workers.dev/";
+
+    async function callGeminiProxy(promptText) {
+      const res = await fetch(GEMINI_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptText })
+      });
+      if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+      const raw = await res.text();
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Invalid Gemini JSON");
+      return JSON.parse(match[0]);
+    }
+
     async function callPollinations(promptText) {
       const res = await fetch("https://text.pollinations.ai/", {
         method: "POST",
@@ -719,10 +734,16 @@
 {"en": "лаконичный промпт на английском для Suno через запятую (инструменты, атмосфера, BPM, clean sample)", "ru": "перевод промпта на русский + 1 короткий совет по работе с этим сэмплом"}`;
 
       try {
-        const result = await callPollinations(promptText);
+        let result;
+        try {
+          result = await callGeminiProxy(promptText);
+          statusLine.textContent = "✨ Сгенерировано нейросетью Gemini";
+        } catch (proxyErr) {
+          result = await callPollinations(promptText);
+          statusLine.textContent = "✨ Сгенерировано бесплатной нейросетью";
+        }
         outEn.textContent = result.en;
         outRu.textContent = result.ru;
-        statusLine.textContent = "✨ Сгенерировано нейросетью";
       } catch (err) {
         const fb = buildLocalFallback(genre, selectedAddons, idea, bpm, mood);
         outEn.textContent = fb.en;
