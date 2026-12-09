@@ -3,165 +3,274 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090b10" />
+  <meta name="theme-color" content="#5eb9fa" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <title>AI Music Lab — Генератор промптов и пайплайн трека</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <title>AI Music Lab — Небесная студия промптов</title>
   <style>
     :root {
-      --bg: #090b10;
-      --surface: #121622;
-      --surface-2: #191f30;
-      --border: #262f47;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
-      --ok: #22c55e;
-      --warn: #f59e0b;
+      --sky-top: #4baef7;
+      --sky-mid: #8fd2ff;
+      --sky-bot: #e3f4ff;
+      --ink: #12314d;
+      --ink-soft: #436a8a;
+      --cloud: #ffffff;
+      --cloud-active: #1677ff;
+      --cloud-shadow: 0 8px 20px rgba(24, 98, 168, 0.18), inset 0 -3px 0 rgba(168, 214, 248, 0.7);
+      --cloud-shadow-hover: 0 12px 24px rgba(24, 98, 168, 0.24), inset 0 -3px 0 rgba(145, 203, 247, 0.9);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.9);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background:
-        radial-gradient(circle at 15% 0%, rgba(124, 92, 255, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(34, 211, 238, 0.12), transparent 35%),
-        var(--bg);
-      color: var(--text);
+      font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
       min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
       display: flex;
       justify-content: center;
     }
 
+    /* Sky background layer: birds & drifting clouds */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-cloud {
+      position: absolute;
+      fill: rgba(255, 255, 255, 0.35);
+      animation: drift linear infinite;
+    }
+    .bg-cloud.c1 { top: 8%; left: -120px; width: 170px; animation-duration: 38s; }
+    .bg-cloud.c2 { top: 28%; left: -180px; width: 220px; animation-duration: 52s; animation-delay: -18s; opacity: 0.7; }
+    .bg-cloud.c3 { top: 64%; left: -140px; width: 150px; animation-duration: 44s; animation-delay: -9s; opacity: 0.6; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    .bird {
+      position: absolute;
+      fill: none;
+      stroke: rgba(18, 49, 77, 0.36);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      animation: fly linear infinite;
+    }
+    .bird.b1 { top: 14%; left: -60px; width: 32px; animation-duration: 24s; }
+    .bird.b2 { top: 18%; left: -90px; width: 22px; animation-duration: 24s; animation-delay: -1.4s; }
+    .bird.b3 { top: 42%; left: -70px; width: 26px; animation-duration: 31s; animation-delay: -12s; }
+    .bird.b4 { top: 75%; left: -50px; width: 20px; animation-duration: 27s; animation-delay: -5s; }
+
+    @keyframes fly {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(28vw) translateY(-10px); }
+      50% { transform: translateX(56vw) translateY(6px); }
+      75% { transform: translateX(84vw) translateY(-8px); }
+      100% { transform: translateX(calc(100vw + 120px)) translateY(2px); }
+    }
+
+    /* App container */
     .app {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 520px;
-      padding: 16px 16px 88px;
+      padding: 16px 16px 96px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
+    }
+
+    h1, h2, .brand-title, .cloud-btn {
+      font-family: "Comfortaa", "Nunito", sans-serif;
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding: 4px 0 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 17px;
-      letter-spacing: -0.02em;
     }
 
-    .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--cloud-active);
       display: grid;
       place-items: center;
-      font-size: 16px;
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(124, 92, 255, 0.35);
+      font-size: 18px;
+      box-shadow: var(--cloud-shadow);
     }
 
-    .badge {
-      font-size: 11px;
+    .brand-title {
+      font-size: 18px;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--accent-2);
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(15, 76, 138, 0.28);
     }
 
-    .screen { display: none; flex-direction: column; gap: 12px; }
-    .screen.active { display: flex; }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    /* CLOUD BUTTONS (no rectangular wrapper background!) */
+    .cloud-btn {
+      position: relative;
+      border: none;
+      background: var(--cloud);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: var(--cloud-shadow);
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Little cloud bumps on top */
+    .cloud-btn::before,
+    .cloud-btn::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+      z-index: -1;
+      transition: background 0.18s ease;
+    }
+    .cloud-btn::before {
+      width: 44%;
+      height: 75%;
+      top: -32%;
+      left: 16%;
+    }
+    .cloud-btn::after {
+      width: 34%;
+      height: 62%;
+      top: -22%;
+      right: 18%;
+    }
+
+    .cloud-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--cloud-shadow-hover);
+    }
+    .cloud-btn:active {
+      transform: scale(0.96);
+    }
+
+    .cloud-btn.active {
+      background: var(--cloud-active);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(22, 119, 255, 0.35), inset 0 -3px 0 rgba(12, 74, 175, 0.45);
+    }
+
+    .cloud-btn.big {
+      width: 100%;
+      padding: 15px 22px;
+      font-size: 15px;
+      background: linear-gradient(180deg, #ffffff 0%, #eaf6ff 100%);
+      color: var(--cloud-active);
+    }
+    .cloud-btn.big.primary {
+      background: linear-gradient(180deg, #2b8aff 0%, #1468e0 100%);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(20, 104, 224, 0.34), inset 0 -3px 0 rgba(10, 62, 145, 0.45);
+    }
+    .cloud-btn.big.primary::before,
+    .cloud-btn.big.primary::after {
+      background: #2b8aff;
+    }
+
+    .cloud-btn.sm {
+      padding: 7px 12px;
+      font-size: 11.5px;
+      margin-top: 4px;
+    }
+
+    .section-label {
+      font-family: "Comfortaa", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(15, 76, 138, 0.25);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .cloud-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 9px;
+      align-items: center;
+    }
+
+    /* Frosted cloud panels for inputs & outputs */
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 24px;
       padding: 16px;
+      box-shadow: 0 10px 28px rgba(24, 98, 168, 0.12);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 0;
-      line-height: 1.45;
-    }
-
-    .label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
     input, textarea, select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-family: inherit;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      font-family: "Nunito", sans-serif;
       font-size: 14px;
+      font-weight: 600;
       outline: none;
-      transition: border-color 0.15s;
+      box-shadow: inset 0 2px 5px rgba(24, 98, 168, 0.06);
+      transition: border-color 0.15s, background 0.15s;
     }
 
     input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
+      border-color: var(--cloud-active);
+      background: #fff;
     }
 
     textarea {
       resize: vertical;
-      min-height: 74px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .chip {
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .chip.active {
-      background: rgba(124, 92, 255, 0.2);
-      border-color: var(--accent);
-      color: #fff;
+      min-height: 76px;
     }
 
     .row-2 {
@@ -170,44 +279,18 @@
       gap: 10px;
     }
 
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.15s, transform 0.08s;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #5b42f3);
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(124, 92, 255, 0.28);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
+    .field-label {
       font-size: 12px;
-      width: auto;
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+      display: block;
     }
 
-    .out-block {
-      background: #07090e;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .out-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px dashed rgba(22, 119, 255, 0.35);
+      border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -222,136 +305,191 @@
     }
 
     .lang-tag {
+      font-family: "Comfortaa", sans-serif;
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: var(--accent-2);
+      font-weight: 700;
+      color: var(--cloud-active);
     }
 
     .out-text {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
+      font-size: 13px;
+      font-weight: 600;
       line-height: 1.5;
-      color: var(--text);
+      color: var(--ink);
       white-space: pre-wrap;
       word-break: break-word;
     }
 
     .status-line {
       font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      opacity: 0.85;
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
+    .screen { display: none; flex-direction: column; gap: 16px; }
+    .screen.active { display: flex; }
 
     .step-item {
       display: flex;
       gap: 12px;
       align-items: flex-start;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(24, 98, 168, 0.1);
     }
 
     .step-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--accent);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cloud-active);
       color: #fff;
-      font-weight: 800;
+      font-family: "Comfortaa", sans-serif;
+      font-weight: 700;
       font-size: 13px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
+    /* Bottom floating cloud nav (no solid bar background) */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      width: 100%;
-      max-width: 520px;
-      background: rgba(18, 22, 34, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
+      width: calc(100% - 32px);
+      max-width: 488px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      padding: 8px 12px 14px;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
     }
-
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
+    .bottom-nav .cloud-btn {
+      pointer-events: auto;
+      margin-top: 0;
+      padding: 12px 14px;
       font-size: 13px;
-      font-weight: 700;
-      padding: 10px 6px;
-      border-radius: 10px;
-      cursor: pointer;
     }
 
-    .nav-btn.active {
-      background: var(--surface-2);
-      color: #fff;
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 58, 102, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #f5fbff;
+      border: 2px solid #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 58, 102, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qr-wrap {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(22, 119, 255, 0.15);
+    }
+
+    .qr-wrap img {
+      width: 190px;
+      height: 190px;
+      display: block;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <!-- Sky background with drifting clouds & flying birds -->
+  <div class="sky-layer" aria-hidden="true">
+    <svg class="bg-cloud c1" viewBox="0 0 200 100"><path d="M40 80h120a25 25 0 0 0 5-49 35 35 0 0 0-66-12 28 28 0 0 0-49 20A22 22 0 0 0 40 80z"/></svg>
+    <svg class="bg-cloud c2" viewBox="0 0 200 100"><path d="M40 80h120a25 25 0 0 0 5-49 35 35 0 0 0-66-12 28 28 0 0 0-49 20A22 22 0 0 0 40 80z"/></svg>
+    <svg class="bg-cloud c3" viewBox="0 0 200 100"><path d="M40 80h120a25 25 0 0 0 5-49 35 35 0 0 0-66-12 28 28 0 0 0-49 20A22 22 0 0 0 40 80z"/></svg>
+
+    <svg class="bird b1" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
+    <svg class="bird b2" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
+    <svg class="bird b3" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
+    <svg class="bird b4" viewBox="0 0 40 20"><path d="M2 14 Q10 4 20 12 Q30 4 38 14"/></svg>
+  </div>
+
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="logo">♫</div>
-        <span>AI Music Lab</span>
+        <div class="brand-icon">♫</div>
+        <span class="brand-title">AI Music Lab</span>
       </div>
-      <span class="badge">ИИ + FL Studio</span>
+      <div class="top-actions">
+        <button class="cloud-btn sm" id="openQrBtn">📱 QR</button>
+        <button class="cloud-btn sm" id="openAiBtn">⚙️ Gemini</button>
+      </div>
     </header>
 
-    <!-- Экран 1: Генератор промптов (ИИ + конструктор) -->
+    <!-- Screen 1: Builder -->
     <section id="scr-builder" class="screen active">
-      <div class="card">
-        <div>
-          <label class="label">1. Жанр (выбери или впиши свой)</label>
-          <div class="chips" id="genreChips" style="margin-bottom:8px;">
-            <button class="chip active" data-val="Dark Trap">Dark Trap</button>
-            <button class="chip" data-val="Orchestral Hip-Hop">Orchestral Rap</button>
-            <button class="chip" data-val="Phonk">Phonk</button>
-            <button class="chip" data-val="Lo-Fi">Lo-Fi</button>
-            <button class="chip" data-val="Ethno Trap">Этно-трэп</button>
-          </div>
-          <input id="customGenre" type="text" placeholder="Или напиши свой жанр, например: мрачный фонк с кураем" />
+      <div>
+        <span class="section-label">1. Выбери жанр или нажми «Свой жанр»</span>
+        <div class="cloud-row" id="genreChips">
+          <button class="cloud-btn active" data-val="Dark Trap">Dark Trap</button>
+          <button class="cloud-btn" data-val="Orchestral Rap">Orchestral Rap</button>
+          <button class="cloud-btn" data-val="Phonk">Phonk</button>
+          <button class="cloud-btn" data-val="Lo-Fi">Lo-Fi</button>
+          <button class="cloud-btn" data-val="Этно-трэп">Этно-трэп</button>
+          <button class="cloud-btn" id="customGenreBtn">✏️ Свой жанр</button>
         </div>
 
+        <div id="customGenreWrap" class="hidden" style="margin-top:10px;">
+          <input id="customGenreInput" type="text" placeholder="Впиши свой жанр, например: башкирский фонк с кураем" />
+        </div>
+      </div>
+
+      <div>
+        <span class="section-label">2. Что добавить поверх твоей мелодии</span>
+        <div class="cloud-row" id="addonChips">
+          <button class="cloud-btn active" data-val="эпичный хор">Хор</button>
+          <button class="cloud-btn" data-val="симфонические струнные">Струнные</button>
+          <button class="cloud-btn" data-val="атмосферный пэд">Синт-пэд</button>
+          <button class="cloud-btn" data-val="вокальные чопы">Вокал-чопы</button>
+          <button class="cloud-btn" data-val="без ударных">Без ударных</button>
+        </div>
+      </div>
+
+      <div class="glass-panel">
         <div>
-          <label class="label">2. Что добавить к твоему сэмплу (выбери или допиши)</label>
-          <div class="chips" id="addonChips" style="margin-bottom:8px;">
-            <button class="chip active" data-val="эпичный хор">Хор</button>
-            <button class="chip" data-val="симфонические струнные">Струнные</button>
-            <button class="chip" data-val="атмосферный пэд">Синт-пэд</button>
-            <button class="chip" data-val="вокальные чопы">Вокал-чопы</button>
-            <button class="chip" data-val="без ударных (только мелодия)">Без ударных</button>
-          </div>
-          <textarea id="customIdea" placeholder="Опиши свою идею своими словами: например, «прописал скрипку в FL, хочу добавить мрачный церковный хор и колокола на фоне»"></textarea>
+          <label class="field-label">Своя идея / описание (по желанию)</label>
+          <textarea id="customIdea" placeholder="Например: прописал скрипку в FL Studio, хочу добавить мрачный церковный хор и колокола"></textarea>
         </div>
 
         <div class="row-2">
           <div>
-            <label class="label">BPM (темп)</label>
+            <label class="field-label">BPM (темп)</label>
             <input id="bpmInput" type="number" value="130" min="60" max="200" />
           </div>
           <div>
-            <label class="label">Настроение</label>
+            <label class="field-label">Настроение</label>
             <select id="moodSelect">
               <option value="мрачное, драматичное">Мрачное</option>
               <option value="эпичное, мощное">Эпичное</option>
@@ -360,85 +498,125 @@
             </select>
           </div>
         </div>
-
-        <button class="btn btn-primary" id="genBtn">✨ Сгенерировать промпт (ИИ)</button>
-        <div class="status-line" id="statusLine">
-          <span class="dot"></span>
-          <span>Готов собрать промпт на EN и RU</span>
-        </div>
       </div>
 
-      <!-- Результат -->
-      <div class="card" id="resultCard" style="display:none;">
-        <div class="out-block">
+      <button class="cloud-btn big primary" id="genBtn">✨ Сгенерировать промпт</button>
+      <div class="status-line" id="statusLine">Готов собрать промпт на EN и RU</div>
+
+      <div class="glass-panel hidden" id="resultCard">
+        <div class="out-box">
           <div class="out-head">
-            <span class="lang-tag">ENGLISH PROMPT (для Suno / Udio)</span>
-            <button class="btn btn-sm" id="copyEn">Копировать EN</button>
+            <span class="lang-tag">ENGLISH (для Suno / Udio)</span>
+            <button class="cloud-btn sm" id="copyEn">Копировать</button>
           </div>
           <div class="out-text" id="outEn"></div>
         </div>
 
-        <div class="out-block">
+        <div class="out-box">
           <div class="out-head">
-            <span class="lang-tag">РУССКИЙ ВАРИАНТ + ПОЯСНЕНИЕ</span>
-            <button class="btn btn-sm" id="copyRu">Копировать RU</button>
+            <span class="lang-tag">РУССКИЙ + СОВЕТ</span>
+            <button class="cloud-btn sm" id="copyRu">Копировать</button>
           </div>
           <div class="out-text" id="outRu"></div>
         </div>
       </div>
     </section>
 
-    <!-- Экран 2: Пайплайн -->
+    <!-- Screen 2: Pipeline -->
     <section id="scr-pipeline" class="screen">
-      <div class="card">
-        <h2 class="card-title">Как сделать трек: Человек + ИИ</h2>
-        <p class="muted">Схема для тех, кто делает бит или песню в FL Studio с помощью нейросетей.</p>
+      <div class="glass-panel">
+        <h2 style="margin:0;font-size:17px;">Как сделать трек: Человек + ИИ</h2>
+        <p style="margin:0;font-size:13px;color:var(--ink-soft);">Схема для тех, кто делает музыку в FL Studio с помощью нейросетей.</p>
       </div>
 
       <div class="step-item">
         <div class="step-num">1</div>
         <div>
-          <div style="font-weight:700;font-size:14px;">Мелодия в FL Studio</div>
-          <p class="muted">Прописываешь скрипку или пианино плагином и экспортируешь в WAV. Это твоя авторская основа.</p>
+          <div style="font-weight:800;font-size:14px;">Мелодия в FL Studio</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Прописываешь скрипку или пианино и экспортируешь в WAV — это твоя авторская основа.</div>
         </div>
       </div>
 
       <div class="step-item">
         <div class="step-num">2</div>
         <div>
-          <div style="font-weight:700;font-size:14px;">Загрузка в Suno (Upload Audio)</div>
-          <p class="muted">Кидаешь туда свой WAV и вставляешь готовый английский промпт из конструктора.</p>
+          <div style="font-weight:800;font-size:14px;">Загрузка в Suno (Upload Audio)</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Закидываешь WAV в Suno и вставляешь готовый английский промпт из конструктора.</div>
         </div>
       </div>
 
       <div class="step-item">
         <div class="step-num">3</div>
         <div>
-          <div style="font-weight:700;font-size:14px;">Вырезка дорожек (UVR5 / Demucs)</div>
-          <p class="muted">Отделяешь чистый хор или инструмент от лишнего шума и ударных.</p>
+          <div style="font-weight:800;font-size:14px;">Вырезка стема (UVR5 / Demucs)</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Отделяешь чистый хор или инструмент от шумов и лишних ударных.</div>
         </div>
       </div>
 
       <div class="step-item">
         <div class="step-num">4</div>
         <div>
-          <div style="font-weight:700;font-size:14px;">Сборка трека в FL Studio</div>
-          <p class="muted">Режешь полученный стем как сэмпл, прописываешь свои ударные, 808-й бас и делаешь сведение.</p>
+          <div style="font-weight:800;font-size:14px;">Финал в FL Studio</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Режешь сэмпл, прописываешь свои ударные, 808-й бас и делаешь сведение.</div>
         </div>
       </div>
     </section>
   </div>
 
+  <!-- Floating Cloud Bottom Nav -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="scr-builder">🎛 Конструктор</button>
-    <button class="nav-btn" data-target="scr-pipeline">🎵 Пайплайн</button>
+    <button class="cloud-btn active" data-target="scr-builder">🎛 Конструктор</button>
+    <button class="cloud-btn" data-target="scr-pipeline">🎵 Пайплайн</button>
   </nav>
 
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card">
+      <h2 style="margin:0;font-size:16px;text-align:center;">Постоянный QR-код сайта</h2>
+      <div class="qr-wrap">
+        <img src="qr.svg" alt="QR-код на AI Music Lab" />
+      </div>
+      <div style="font-size:12px;text-align:center;color:var(--ink-soft);word-break:break-all;">
+        https://maskitka111.github.io/ai-music-lab/
+      </div>
+      <div class="row-2">
+        <a href="qr.svg" download="ai-music-lab-qr.svg" class="cloud-btn big primary" style="text-decoration:none;font-size:13px;padding:11px;">Скачать QR</a>
+        <button class="cloud-btn big" id="closeQrBtn" style="font-size:13px;padding:11px;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini Settings Modal -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal-card">
+      <h2 style="margin:0;font-size:16px;">Подключение Gemini API</h2>
+      <p style="margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.45;">
+        Ключ сохраняется <b>только в памяти твоего браузера</b> (не попадает на GitHub). Если ключ не указан, работает бесплатный резервный ИИ.
+      </p>
+      <div>
+        <label class="field-label">Gemini API Key (необязательно)</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." />
+      </div>
+      <div>
+        <label class="field-label">Прокси URL (если нужен обход блокировки РФ)</label>
+        <input id="proxyUrlInput" type="text" placeholder="https://твой-воркер.workers.dev (необязательно)" />
+      </div>
+      <div class="row-2">
+        <button class="cloud-btn big primary" id="saveAiBtn" style="font-size:13px;padding:11px;">Сохранить</button>
+        <button class="cloud-btn big" id="closeAiBtn" style="font-size:13px;padding:11px;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    let useCustomGenre = false;
     let selectedGenre = "Dark Trap";
     let selectedAddons = ["эпичный хор"];
 
-    const customGenre = document.getElementById("customGenre");
+    const genreButtons = document.querySelectorAll("#genreChips .cloud-btn[data-val]");
+    const customGenreBtn = document.getElementById("customGenreBtn");
+    const customGenreWrap = document.getElementById("customGenreWrap");
+    const customGenreInput = document.getElementById("customGenreInput");
     const customIdea = document.getElementById("customIdea");
     const bpmInput = document.getElementById("bpmInput");
     const moodSelect = document.getElementById("moodSelect");
@@ -448,18 +626,29 @@
     const outEn = document.getElementById("outEn");
     const outRu = document.getElementById("outRu");
 
-    // Выбор жанра
-    document.querySelectorAll("#genreChips .chip").forEach(btn => {
+    // Выбор готового жанра — снимаем выделение со "Свой жанр"
+    genreButtons.forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#genreChips .chip").forEach(b => b.classList.remove("active"));
+        useCustomGenre = false;
+        genreButtons.forEach(b => b.classList.remove("active"));
+        customGenreBtn.classList.remove("active");
         btn.classList.add("active");
         selectedGenre = btn.dataset.val;
-        customGenre.value = "";
+        customGenreWrap.classList.add("hidden");
       });
     });
 
+    // Кнопка "Свой жанр" — снимаем подсветку со всех готовых жанров!
+    customGenreBtn.addEventListener("click", () => {
+      useCustomGenre = true;
+      genreButtons.forEach(b => b.classList.remove("active"));
+      customGenreBtn.classList.add("active");
+      customGenreWrap.classList.remove("hidden");
+      customGenreInput.focus();
+    });
+
     // Мультивыбор добавок
-    document.querySelectorAll("#addonChips .chip").forEach(btn => {
+    document.querySelectorAll("#addonChips .cloud-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const val = btn.dataset.val;
         if (selectedAddons.includes(val)) {
@@ -472,100 +661,157 @@
       });
     });
 
-    // Локальный запасной генератор (если интернет/ИИ недоступен)
+    // Модалки QR и Gemini
+    const qrModal = document.getElementById("qrModal");
+    const aiModal = document.getElementById("aiModal");
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const proxyUrlInput = document.getElementById("proxyUrlInput");
+
+    geminiKeyInput.value = localStorage.getItem("gemini_api_key") || "";
+    proxyUrlInput.value = localStorage.getItem("gemini_proxy_url") || "";
+
+    document.getElementById("openQrBtn").onclick = () => qrModal.classList.add("open");
+    document.getElementById("closeQrBtn").onclick = () => qrModal.classList.remove("open");
+    qrModal.onclick = (e) => { if (e.target === qrModal) qrModal.classList.remove("open"); };
+
+    document.getElementById("openAiBtn").onclick = () => aiModal.classList.add("open");
+    document.getElementById("closeAiBtn").onclick = () => aiModal.classList.remove("open");
+    aiModal.onclick = (e) => { if (e.target === aiModal) aiModal.classList.remove("open"); };
+
+    document.getElementById("saveAiBtn").onclick = () => {
+      localStorage.setItem("gemini_api_key", geminiKeyInput.value.trim());
+      localStorage.setItem("gemini_proxy_url", proxyUrlInput.value.trim());
+      aiModal.classList.remove("open");
+      statusLine.textContent = geminiKeyInput.value.trim()
+        ? "Ключ Gemini сохранён локально"
+        : "Используется бесплатный резервный ИИ";
+    };
+
     function buildLocalFallback(genre, addons, idea, bpm, mood) {
       const mapEn = {
         "эпичный хор": "epic cathedral choir",
         "симфонические струнные": "cinematic orchestral strings",
-        "атмосферный пэд": "dark atmospheric synth pad",
-        "вокальные чопы": "ambient vocal chops",
-        "без ударных (только мелодия)": "no drums, melody only, clean sample"
+        "атмосферный пэд": "airy atmospheric synth pad",
+        "вокальные чопы": "ethereal vocal chops",
+        "без ударных": "no drums, melody only, clean sample"
       };
       const moodEn = {
         "мрачное, драматичное": "dark, dramatic, minor key",
         "эпичное, мощное": "epic, powerful, cinematic",
         "грустное, атмосферное": "melancholic, emotional, atmospheric",
-        "энергичное, качающее": "energetic, bouncy, driving"
+        "энергичное, качающее": "energetic, driving, bouncy"
       }[mood] || "atmospheric";
 
       const addonsEn = addons.map(a => mapEn[a] || a).join(", ");
-      const en = `${genre}, ${addonsEn}${idea ? ", inspired by: " + idea : ""}, ${moodEn}, ${bpm} bpm, studio quality, wide stereo`;
-      const ru = `Жанр: ${genre}\nДобавить: ${addons.join(", ") || "по выбору"}${idea ? "\nИдея: " + idea : ""}\nНастроение: ${mood}, темп ${bpm} BPM.\nСовет: загрузи мелодию из FL Studio в Suno (Upload Audio), вставь английский промпт выше, затем вырежи нужный инструмент через UVR5.`;
+      const en = `${genre}, ${addonsEn}${idea ? ", " + idea : ""}, ${moodEn}, ${bpm} bpm, studio quality`;
+      const ru = `Жанр: ${genre}\nДобавить: ${addons.join(", ") || "по выбору"}${idea ? "\nИдея: " + idea : ""}\nНастроение: ${mood}, ${bpm} BPM.\nСовет: загрузи мелодию из FL Studio в Suno (Upload Audio), вставь английский промпт, а затем вырежи нужный слой в UVR5.`;
       return { en, ru };
     }
 
-    async function generateWithAI() {
-      const genre = customGenre.value.trim() || selectedGenre;
+    async function callGemini(promptText, apiKey, proxyUrl) {
+      const endpoint = proxyUrl
+        ? proxyUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!res.ok) throw new Error("Gemini HTTP " + res.status);
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Invalid Gemini JSON");
+      return JSON.parse(match[0]);
+    }
+
+    async function callPollinations(promptText) {
+      const res = await fetch("https://text.pollinations.ai/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: "Отвечай только валидным JSON с ключами en и ru." },
+            { role: "user", content: promptText }
+          ],
+          model: "openai",
+          jsonMode: true
+        })
+      });
+      if (!res.ok) throw new Error("Pollinations HTTP " + res.status);
+      const raw = await res.text();
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Invalid Pollinations JSON");
+      return JSON.parse(match[0]);
+    }
+
+    genBtn.addEventListener("click", async () => {
+      const genre = useCustomGenre
+        ? (customGenreInput.value.trim() || "Experimental")
+        : selectedGenre;
       const idea = customIdea.value.trim();
       const bpm = bpmInput.value || 130;
       const mood = moodSelect.value;
       const addonsText = selectedAddons.join(", ");
 
       genBtn.disabled = true;
-      genBtn.textContent = "⏳ Нейросеть думает...";
-      statusLine.innerHTML = `<span class="dot" style="background:var(--warn)"></span><span>Подключаем бесплатный ИИ...</span>`;
+      genBtn.textContent = "☁️ Облако думает...";
+      statusLine.textContent = "Генерируем промпт...";
 
-      const systemPrompt = `Ты — музыкальный продюсер, помогаешь писать промпты для нейросети Suno поверх мелодии из FL Studio.
-Пользователь задал:
+      const promptText = `Ты — музыкальный продюсер, помогаешь писать промпты для нейросети Suno поверх мелодии из FL Studio.
+Параметры:
 - Жанр: ${genre}
-- Добавить: ${addonsText || "не выбрано"}
+- Добавить: ${addonsText || "по вкусу"}
 - Своя идея: ${idea || "нет"}
 - Темп: ${bpm} BPM
 - Настроение: ${mood}
 
-Верни ответ СТРОГО в формате JSON без лишнего текста:
-{"en": "готовый лаконичный промпт на английском для Suno через запятую (с тегами инструментов, настроения, BPM и clean sample)", "ru": "перевод промпта на русский + 1 короткий совет по обработке этого сэмпла"}`;
+Верни строго JSON без лишнего текста:
+{"en": "лаконичный промпт на английском для Suno через запятую (инструменты, атмосфера, BPM, clean sample)", "ru": "перевод промпта на русский + 1 короткий совет по работе с этим сэмплом"}`;
+
+      const apiKey = localStorage.getItem("gemini_api_key") || "";
+      const proxyUrl = localStorage.getItem("gemini_proxy_url") || "";
 
       try {
-        const res = await fetch("https://text.pollinations.ai/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: [
-              { role: "system", content: "Отвечай только валидным JSON с ключами en и ru." },
-              { role: "user", content: systemPrompt }
-            ],
-            model: "openai",
-            jsonMode: true
-          })
-        });
-
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const text = await res.text();
-        const match = text.match(/\{[\s\S]*\}/);
-        if (!match) throw new Error("No JSON");
-        const data = JSON.parse(match[0]);
-
-        outEn.textContent = data.en;
-        outRu.textContent = data.ru;
-        resultCard.style.display = "flex";
-        statusLine.innerHTML = `<span class="dot"></span><span>Сгенерировано нейросетью</span>`;
+        let result;
+        if (apiKey || proxyUrl) {
+          result = await callGemini(promptText, apiKey, proxyUrl);
+          statusLine.textContent = "✨ Сгенерировано через Gemini API";
+        } else {
+          result = await callPollinations(promptText);
+          statusLine.textContent = "✨ Сгенерировано бесплатной нейросетью";
+        }
+        outEn.textContent = result.en;
+        outRu.textContent = result.ru;
       } catch (err) {
         const fb = buildLocalFallback(genre, selectedAddons, idea, bpm, mood);
         outEn.textContent = fb.en;
         outRu.textContent = fb.ru;
-        resultCard.style.display = "flex";
-        statusLine.innerHTML = `<span class="dot" style="background:var(--accent-2)"></span><span>Собрано локальным движком (офлайн-режим)</span>`;
+        statusLine.textContent = "☁️ Собрано локальным движком (офлайн / без ключа)";
       } finally {
+        resultCard.classList.remove("hidden");
         genBtn.disabled = false;
-        genBtn.textContent = "✨ Сгенерировать промпт (ИИ)";
+        genBtn.textContent = "✨ Сгенерировать промпт";
       }
-    }
+    });
 
-    genBtn.addEventListener("click", generateWithAI);
-
-    function copyText(el, btn, label) {
+    function copyText(el, btn) {
       navigator.clipboard?.writeText(el.textContent);
+      const prev = btn.textContent;
       btn.textContent = "✓ Скопировано";
-      setTimeout(() => btn.textContent = label, 1200);
+      setTimeout(() => btn.textContent = prev, 1200);
     }
-    document.getElementById("copyEn").onclick = (e) => copyText(outEn, e.target, "Копировать EN");
-    document.getElementById("copyRu").onclick = (e) => copyText(outRu, e.target, "Копировать RU");
+    document.getElementById("copyEn").onclick = (e) => copyText(outEn, e.target);
+    document.getElementById("copyRu").onclick = (e) => copyText(outRu, e.target);
 
-    // Навигация
-    document.querySelectorAll(".nav-btn").forEach(btn => {
+    // Нижняя навигация
+    document.querySelectorAll(".bottom-nav .cloud-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".bottom-nav .cloud-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
         document.getElementById(btn.dataset.target).classList.add("active");
