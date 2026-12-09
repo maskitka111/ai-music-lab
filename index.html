@@ -478,18 +478,18 @@
 
       <div class="glass-panel">
         <div>
-          <label class="field-label">Своя идея / описание (по желанию)</label>
-          <textarea id="customIdea" placeholder="Например: прописал скрипку в FL Studio, хочу добавить мрачный церковный хор и колокола"></textarea>
+          <label class="field-label">Твоя задумка (что за инструмент или атмосфера?)</label>
+          <textarea id="customIdea" placeholder="Например: прописал скрипку в DAW, хочу превратить её в мощный церковный хор с далёкими колоколами"></textarea>
         </div>
 
         <div class="row-2">
           <div>
-            <label class="field-label">BPM (темп)</label>
+            <label class="field-label">BPM (скорость)</label>
             <input id="bpmInput" type="number" value="130" min="60" max="200" />
           </div>
           <div>
-            <label class="field-label">Настроение</label>
-            <input id="moodInput" type="text" placeholder="Например: мрачное, тревожное, вайб ночного города" />
+            <label class="field-label">Настроение (вайб)</label>
+            <input id="moodInput" type="text" placeholder="Например: мрачный ночной дождь, эпик" />
           </div>
         </div>
       </div>
@@ -523,23 +523,23 @@
     <!-- Screen 2: Pipeline -->
     <section id="scr-pipeline" class="screen">
       <div class="glass-panel">
-        <h2 style="margin:0;font-size:17px;">Как сделать трек: Человек + ИИ</h2>
-        <p style="margin:0;font-size:13px;color:var(--ink-soft);">Схема для тех, кто делает музыку в FL Studio с помощью нейросетей.</p>
+        <h2 style="margin:0;font-size:17px;">Как рождается трек: Человек + ИИ</h2>
+        <p style="margin:0;font-size:13px;color:var(--ink-soft);">Нейросеть здесь — не замена музыканту, а сессионный оркестр в твоих руках. Ты задаёшь идею и гармонию, а ИИ расширяет звук.</p>
       </div>
 
       <div class="step-item">
         <div class="step-num">1</div>
-        <div>
-          <div style="font-weight:800;font-size:14px;">Мелодия в FL Studio</div>
-          <div style="font-size:13px;color:var(--ink-soft);">Прописываешь скрипку или пианино и экспортируешь в WAV — это твоя авторская основа.</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:14px;">Мелодия в DAW (FL Studio, Ableton Live, Reaper, Logic Pro)</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Наигрываешь или прописываешь в Piano Roll базовый мотив — скрипку, пианино или гитару. Экспортируешь в WAV: именно эта мелодия делает трек твоим авторским, а не «случайной кнопкой».</div>
         </div>
       </div>
 
       <div class="step-item">
         <div class="step-num">2</div>
         <div style="flex:1;">
-          <div style="font-weight:800;font-size:14px;">Загрузка в Suno (Upload Audio)</div>
-          <div style="font-size:13px;color:var(--ink-soft);">Закидываешь WAV в Suno и вставляешь готовый английский промпт из конструктора.</div>
+          <div style="font-weight:800;font-size:14px;">Магия аранжировки в Suno (Upload Audio)</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Закидываешь свой WAV-файл в Suno и вставляешь готовый английский промпт из конструктора. Нейросеть достраивает поверх твоей партии живой хор, симфонические струнные и нужную атмосферу.</div>
           <div class="cloud-row" style="margin-top:8px;">
             <a href="https://suno.com/create" target="_blank" rel="noopener" class="cloud-btn sm" style="text-decoration:none;">🎵 Открыть Suno →</a>
           </div>
@@ -549,8 +549,8 @@
       <div class="step-item">
         <div class="step-num">3</div>
         <div style="flex:1;">
-          <div style="font-weight:800;font-size:14px;">Вырезка стема (Moises / UVR5)</div>
-          <div style="font-size:13px;color:var(--ink-soft);">Отделяешь чистый хор или инструмент от шумов и лишних ударных.</div>
+          <div style="font-weight:800;font-size:14px;">Вырезка чистых стемов (Moises / UVR5)</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Не тащи в проект весь готовый микс целиком! Прогони трек через нейросеть для разделения дорожек и вытащи только чистый хор, вокал или струнные без лишнего шума и чужих ударных.</div>
           <div class="cloud-row" style="margin-top:8px;">
             <a href="https://studio.moises.ai/" target="_blank" rel="noopener" class="cloud-btn sm" style="text-decoration:none;">🎛 Открыть Moises →</a>
             <a href="https://ultimatevocalremover.com/" target="_blank" rel="noopener" class="cloud-btn sm" style="text-decoration:none;">🔊 UVR5 →</a>
@@ -560,9 +560,9 @@
 
       <div class="step-item">
         <div class="step-num">4</div>
-        <div>
-          <div style="font-weight:800;font-size:14px;">Финал в FL Studio</div>
-          <div style="font-size:13px;color:var(--ink-soft);">Режешь сэмпл, прописываешь свои ударные, 808-й бас и делаешь сведение.</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:14px;">Финальная сборка и сведение в DAW</div>
+          <div style="font-size:13px;color:var(--ink-soft);">Забираешь вырезанный стем обратно в свою DAW как сэмпл: нарезаешь, подгоняешь под BPM, прописываешь качающие ударные, 808-й бас, эквализацию и доводишь трек до студийного звучания.</div>
         </div>
       </div>
     </section>
