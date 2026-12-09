@@ -513,6 +513,10 @@
           </div>
           <div class="out-text" id="outRu"></div>
         </div>
+
+        <button class="cloud-btn big primary" id="openSunoBtn" style="margin-top:4px;">
+          🎵 Скопировать и открыть Suno →
+        </button>
       </div>
     </section>
 
@@ -764,6 +768,16 @@
     }
     document.getElementById("copyEn").onclick = (e) => copyText(outEn, e.target);
     document.getElementById("copyRu").onclick = (e) => copyText(outRu, e.target);
+
+    document.getElementById("openSunoBtn").onclick = (e) => {
+      const text = outEn.textContent.trim();
+      if (text) navigator.clipboard?.writeText(text);
+      const btn = e.currentTarget;
+      const prev = btn.textContent;
+      btn.textContent = "✓ Скопировано! Открываю Suno...";
+      window.open("https://suno.com/create", "_blank", "noopener");
+      setTimeout(() => btn.textContent = prev, 1800);
+    };
 
     // Нижняя навигация
     document.querySelectorAll(".bottom-nav .cloud-btn").forEach(btn => {
