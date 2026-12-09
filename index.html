@@ -490,12 +490,7 @@
           </div>
           <div>
             <label class="field-label">Настроение</label>
-            <select id="moodSelect">
-              <option value="мрачное, драматичное">Мрачное</option>
-              <option value="эпичное, мощное">Эпичное</option>
-              <option value="грустное, атмосферное">Грустное</option>
-              <option value="энергичное, качающее">Энергичное</option>
-            </select>
+            <input id="moodInput" type="text" placeholder="Например: мрачное, тревожное, вайб ночного города" />
           </div>
         </div>
       </div>
@@ -619,7 +614,7 @@
     const customGenreInput = document.getElementById("customGenreInput");
     const customIdea = document.getElementById("customIdea");
     const bpmInput = document.getElementById("bpmInput");
-    const moodSelect = document.getElementById("moodSelect");
+    const moodInput = document.getElementById("moodInput");
     const genBtn = document.getElementById("genBtn");
     const statusLine = document.getElementById("statusLine");
     const resultCard = document.getElementById("resultCard");
@@ -695,15 +690,8 @@
         "вокальные чопы": "ethereal vocal chops",
         "без ударных": "no drums, melody only, clean sample"
       };
-      const moodEn = {
-        "мрачное, драматичное": "dark, dramatic, minor key",
-        "эпичное, мощное": "epic, powerful, cinematic",
-        "грустное, атмосферное": "melancholic, emotional, atmospheric",
-        "энергичное, качающее": "energetic, driving, bouncy"
-      }[mood] || "atmospheric";
-
       const addonsEn = addons.map(a => mapEn[a] || a).join(", ");
-      const en = `${genre}, ${addonsEn}${idea ? ", " + idea : ""}, ${moodEn}, ${bpm} bpm, studio quality`;
+      const en = `${genre}, ${addonsEn}${idea ? ", " + idea : ""}, ${mood}, ${bpm} bpm, studio quality`;
       const ru = `Жанр: ${genre}\nДобавить: ${addons.join(", ") || "по выбору"}${idea ? "\nИдея: " + idea : ""}\nНастроение: ${mood}, ${bpm} BPM.\nСовет: загрузи мелодию из FL Studio в Suno (Upload Audio), вставь английский промпт, а затем вырежи нужный слой в UVR5.`;
       return { en, ru };
     }
@@ -755,7 +743,7 @@
         : selectedGenre;
       const idea = customIdea.value.trim();
       const bpm = bpmInput.value || 130;
-      const mood = moodSelect.value;
+      const mood = moodInput.value.trim() || "атмосферное";
       const addonsText = selectedAddons.join(", ");
 
       genBtn.disabled = true;
